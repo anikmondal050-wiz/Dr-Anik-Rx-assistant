@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dr. Anik Rx Assistant - Clinical & Medical Suite</title>
+    <!-- Include html2canvas for Prescription Image Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --cobalt: #3498db;
+            --cobalt-hover: #2980b9;
+            --slate-bg: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --input-bg: #0f172a;
+            --cream-page: #fffdf5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --A4-width: 794px;
+            --A4-height: 1123px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            background: var(--slate-bg); 
+            color: var(--text-main); 
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Banner Ticker */
+        .top-ticker {
+            background: linear-gradient(90deg, #1e3a8a, #0284c7, #0f766e);
+            color: white;
+            padding: 6px 0;
+            font-size: 11px;
+            font-weight: 700;
+            overflow: hidden;
+            white-space: nowrap;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .ticker-content {
+            display: inline-block;
+            animation: scrollText 25s linear infinite;
+        }
+        @keyframes scrollText {
+            from { transform: translateX(100%); }
+            to { transform: translateX(-100%); }
+        }
+
+        /* Main Header Navigation */
+        .app-header {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--card-border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+        }
+        .brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .brand-title span { color: #fff; }
+
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .nav-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .nav-btn.active {
+            color: #fff;
+            background: var(--cobalt);
+            box-shadow: 0 2px 10px rgba(52, 152, 219, 0.4);
+        }
+
+        /* App Main Content Area */
+        .app-content {
+            flex: 1;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+
+        .view-panel {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .view-panel.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Generic Card Styling */
+        .card { 
+            background: var(--card-bg); 
+            border-radius: 16px; 
+            padding: 22px; 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3); 
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+        }
+        .card h2, .card h3 { 
+            margin-bottom: 15px; 
+            font-size: 16px; 
+            color: #38bdf8; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .field-label, label { 
+            display: block; 
+            font-size: 11px; 
+            font-weight: 700; 
+            color: var(--text-muted); 
+            margin-bottom: 6px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        
+        input, textarea, select {
+            width: 100%; 
+            border: 1px solid rgba(255,255,255,0.15); 
+            border-radius: 10px; 
+            padding: 12px;
+            font-size: 14px; 
+            background: var(--input-bg); 
+            color: #fff;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+            transition: all 0.3s; 
+            margin-bottom: 15px;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none; 
+            border-color: var(--cobalt);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.4);
+            background: #1e293b;
+        }
+
+        .btn { 
+            width: 100%; 
+            padding: 14px; 
+            border: none; 
+            border-radius: 10px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.2s;
+            text-transform: uppercase; 
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-primary { 
+            background: linear-gradient(135deg, #0284c7, #0369a1); 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); 
+        }
+        .btn-primary:hover { background: linear-gradient(135deg, #0369a1, #075985); }
+        .btn-ghost { background: #334155; color: #e2e8f0; margin-top: 5px; }
+        .btn-ghost:hover { background: #475569; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        /* Grid Utilities */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        @media(max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        /* -------------------------------------------------------------
+           HOME HUB STYLES
+        ------------------------------------------------------------- */
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .hero-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .hero-title { font-size: 28px; font-weight: 900; color: #fff; margin-bottom: 10px; }
+        .hero-subtitle { font-size: 14px; color: var(--text-muted); max-width: 600px; margin: 0 auto 20px auto; }
+        
+        .developer-card {
+            background: linear-gradient(135deg, #0284c7, #1e3a8a);
+            border-radius: 16px;
+            padding: 20px;
+            color: #fff;
+            box-shadow: 0 8px 25px rgba(2, 132, 199, 0.3);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .dev-avatar {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        .dev-info h3 { margin: 0 0 4px 0; color: #fff; font-size: 18px; text-transform: none; }
+        .dev-info p { font-size: 13px; opacity: 0.9; margin: 2px 0; }
+        .dev-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-top: 6px;
+            text-transform: uppercase;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .tool-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .tool-card:hover {
+            transform: translateY(-4px);
+            border-color: #38bdf8;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.15);
+        }
+        .tool-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.05);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        .tool-card h4 { font-size: 16px; color: #f8fafc; margin-bottom: 6px; }
+        .tool-card p { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-bottom: 15px; }
+        .tool-action { font-size: 11px; font-weight: 800; color: #38bdf8; text-transform: uppercase; }
+
+        /* -------------------------------------------------------------
+           1. PRESCRIPTION GENERATOR STYLES
+        ------------------------------------------------------------- */
+        .rx-subnav {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.2);
+            padding: 6px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+        .rx-subbtn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .rx-subbtn.active {
+            background: var(--cobalt);
+            color: #fff;
+        }
+
+        .drug-row { 
+            display: grid; 
+            grid-template-columns: 2fr 1fr 1fr; 
+            gap: 8px; 
+            margin-bottom: 10px; 
+            padding: 10px; 
+            background: rgba(0,0,0,0.25); 
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .drug-row input { margin-bottom: 0; font-size: 12px; padding: 8px; }
+
+        .A4-outer-scroll {
+            width: 100%; 
+            overflow-x: auto; 
+            background: #111; 
+            padding: 20px 0;
+            display: flex; 
+            justify-content: center;
+            border-radius: 14px;
+        }
+
+        #prescription-pad {
+            background: var(--cream-page);
+            width: var(--A4-width);
+            height: var(--A4-height);
+            padding: 50px 45px;
+            display: flex;
+            flex-direction: column;
+            color: #1a202c;
+            flex-shrink: 0;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        @media (max-width: 820px) {
+            .A4-outer-scroll { justify-content: flex-start; padding: 10px; height: 520px; overflow-y: auto; }
+            #prescription-pad { transform: scale(0.42); transform-origin: top left; margin-bottom: -650px; }
+        }
+
+        .header-box { border-bottom: 3px solid #000; padding-bottom: 15px; margin-bottom: 15px; }
+        .dr-name { font-size: 26px; font-weight: 900; margin: 0; color: #000; }
+        .dr-details { font-size: 13px; margin-top: 2px; color: #2d3748; }
+        
+        .patient-bar { 
+            display: flex; 
+            justify-content: space-between; 
+            border-bottom: 1px solid #000;
+            padding: 10px 0; 
+            font-size: 13px; 
+            margin-bottom: 25px;
+            color: #000;
+        }
+
+        .main-layout { display: grid; grid-template-columns: 210px 1fr; gap: 25px; flex-grow: 1; }
+        .clinical-side { border-right: 1px solid #cbd5e1; padding-right: 12px; }
+        .clinical-side h4 { font-size: 11px; color: #0284c7; text-transform: uppercase; margin: 15px 0 5px 0; border-bottom: 1px solid #e2e8f0; }
+        .side-text { font-size: 12px; line-height: 1.4; white-space: pre-wrap; color: #334155; }
+
+        .rx-symbol { font-size: 44px; font-family: 'Georgia', serif; font-weight: bold; margin-bottom: 15px; color: #000; }
+        .med-entry { margin-bottom: 12px; }
+        .med-entry .title { font-weight: 800; font-size: 15px; color: #000; }
+        .med-entry .dose { font-size: 13px; padding-left: 15px; color: #475569; }
+
+        .footer-info { margin-top: auto; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+
+        /* -------------------------------------------------------------
+           2. PEDIATRIC FLUID CALCULATOR STYLES
+        ------------------------------------------------------------- */
+        .results-box {
+            background: rgba(14, 165, 233, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+        .result-card {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #38bdf8;
+        }
+        .result-card span { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+        .result-card strong { font-size: 18px; color: #38bdf8; word-break: break-all; }
+
+        .warning-box {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #fbbf24;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+        .warning-box ul { margin-left: 20px; }
+
+        .error-box {
+            display: none;
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        /* -------------------------------------------------------------
+           3. BURN CALCULATOR STYLES
+        ------------------------------------------------------------- */
+        .regions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        .region-item {
+            background: rgba(0,0,0,0.2);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .region-item label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            cursor: pointer;
+            color: #fff;
+            text-transform: none;
+            font-size: 13px;
+        }
+        .region-item input { width: 18px; height: 18px; margin: 0; }
+        .region-item small { color: var(--text-muted); margin-left: 28px; display: block; font-size: 11px; }
+
+        .big-stat {
+            font-size: 32px;
+            color: #ef4444;
+            font-weight: 900;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-size: 13px;
+        }
+        .result-row:last-child { border: none; }
+        .result-row .val { font-weight: bold; color: #ef4444; }
+
+        /* -------------------------------------------------------------
+           4. EDD CALCULATOR STYLES
+        ------------------------------------------------------------- */
+        .edd-result-card {
+            display: none;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        /* -------------------------------------------------------------
+           5. eGFR CALCULATOR STYLES
+        ------------------------------------------------------------- */
+        .egfr-result-card {
+            display: none;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        /* -------------------------------------------------------------
+           6. BSA & FLUID RESTRICTION STYLES
+        ------------------------------------------------------------- */
+        .bsa-result-card {
+            display: none;
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        /* -------------------------------------------------------------
+           7. STOPWATCH STYLES
+        ------------------------------------------------------------- */
+        .stopwatch-display {
+            font-size: clamp(36px, 10vw, 56px);
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: #38bdf8;
+            text-align: center;
+            margin: 20px 0;
+            letter-spacing: 1px;
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+        .lap-list {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .lap-list li {
+            padding: 10px 14px;
+            margin-bottom: 6px;
+            background: rgba(0,0,0,0.25);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* -------------------------------------------------------------
+           8. CALCULATOR STYLES
+        ------------------------------------------------------------- */
+        .calc-wrapper {
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        #calc-display {
+            width: 100%;
+            height: 70px;
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: #0f172a;
+            color: #fff;
+            font-size: 28px;
+            text-align: right;
+            outline: none;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .calc-btn {
+            height: 52px;
+            border: none;
+            border-radius: 10px;
+            background: #334155;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.15s;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .calc-btn:hover { filter: brightness(1.2); }
+        .calc-btn:active { transform: scale(0.95); }
+        .calc-btn.operator { background: #f59e0b; }
+        .calc-btn.clear { background: #ef4444; }
+        .calc-btn.equal { background: #10b981; grid-row: span 2; height: 114px; }
+        .calc-btn.zero { grid-column: span 2; }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--card-border);
+            margin-top: auto;
+            background: rgba(15, 23, 42, 0.8);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP TICKER -->
+    <div class="top-ticker">
+        <div class="ticker-content">
+             • DR. ANIK MONDAL , MBBS (DU) , CMU (Ultra)  •  DR. ANIK RX Assistant • DIGITAL CLINICAL ASSISTANT  •
+        </div>
+    </div>
+
+    <!-- MAIN HEADER & NAVIGATION -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-title" onclick="switchTab('v-home')">
+                🩺 <span>Dr. Anik Rx Assistant</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" id="btn-v-home" onclick="switchTab('v-home')">Home</button>
+                <button class="nav-btn" id="btn-v-rx" onclick="switchTab('v-rx')">Prescription Pad</button>
+                <button class="nav-btn" id="btn-v-fluid" onclick="switchTab('v-fluid')">Pedi Fluid</button>
+                <button class="nav-btn" id="btn-v-burn" onclick="switchTab('v-burn')">Burn TBSA</button>
+                <button class="nav-btn" id="btn-v-edd" onclick="switchTab('v-edd')">EDD Calc</button>
+                <button class="nav-btn" id="btn-v-egfr" onclick="switchTab('v-egfr')">eGFR & CKD</button>
+                <button class="nav-btn" id="btn-v-bsa" onclick="switchTab('v-bsa')">BSA & Restriction</button>
+                <button class="nav-btn" id="btn-v-stopwatch" onclick="switchTab('v-stopwatch')">Stopwatch</button>
+                <button class="nav-btn" id="btn-v-calc" onclick="switchTab('v-calc')">Calculator</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- APP CONTENT VIEW PANELS -->
+    <main class="app-content">
+
+        <!-- -------------------------------------------------------------
+             HOME HUB VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-home" class="view-panel active">
+            <div class="hero-banner">
+                <h1 class="hero-title">Dr. Anik Rx Assistant</h1>
+                <p class="hero-subtitle">All-in-one clinical decision support suite. Prescription generator, fluid resuscitation calculators, obstetric dating, and precise clinical tools.</p>
+            </div>
+
+            <!-- DEVELOPER CREDIT CARD -->
+            <div class="developer-card">
+                <div class="dev-avatar">👨‍⚕️</div>
+                <div class="dev-info">
+                    <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8;">Developed by</p>
+                    <h3>Dr. Anik Mondal</h3>
+                    <p>MBBS (DU), CMU</p>
+                    <span class="dev-badge">App Developer</span>
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 15px; color: #f8fafc;">Clinical Tools</h3>
+            <div class="tools-grid">
+                <div class="tool-card" onclick="switchTab('v-rx')">
+                    <div>
+                        <div class="tool-icon">📝</div>
+                        <h4>Digital Prescription Pad</h4>
+                        <p>Generate clean A4 digital prescriptions with standard header, history, drug lookup, and download to gallery.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-fluid')">
+                    <div>
+                        <div class="tool-icon">💧</div>
+                        <h4>Pediatric Fluid Calculator</h4>
+                        <p>Compute 100-50-20 & 4-2-1 maintenance fluids, dehydration deficit, IV bolus, and drip rates.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-burn')">
+                    <div>
+                        <div class="tool-icon">🔥</div>
+                        <h4>Burn TBSA & Parkland Fluid</h4>
+                        <p>Rule of Nines TBSA calculation and Parkland formula resuscitation volumes for 24 hours.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-edd')">
+                    <div>
+                        <div class="tool-icon">🤰</div>
+                        <h4>EDD & Gestational Dating</h4>
+                        <p>Naegele's rule pregnancy calculator adjusted for menstrual cycle length with trimester details.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-egfr')">
+                    <div>
+                        <div class="tool-icon">🧪</div>
+                        <h4>eGFR & CKD Staging</h4>
+                        <p>Calculate estimated Glomerular Filtration Rate using CKD-EPI formula with Kidney Disease staging.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-bsa')">
+                    <div>
+                        <div class="tool-icon">📐</div>
+                        <h4>BSA & Fluid Restriction</h4>
+                        <p>Body Surface Area calculation (Mosteller/DuBois) and customized fluid restriction protocols.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-stopwatch')">
+                    <div>
+                        <div class="tool-icon">⏱</div>
+                        <h4>Precision Stopwatch</h4>
+                        <p>High-precision timer for clinical procedures, pulse rates, and resuscitation loops with lap recording.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+
+                <div class="tool-card" onclick="switchTab('v-calc')">
+                    <div>
+                        <div class="tool-icon">🔢</div>
+                        <h4>Standard Calculator</h4>
+                        <p>Quick mathematical calculator for bedside dosage adjustments, percentages, and unit conversions.</p>
+                    </div>
+                    <div class="tool-action">Open Tool →</div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             1. PRESCRIPTION GENERATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-rx" class="view-panel">
+            <div class="rx-subnav">
+                <button class="rx-subbtn active" onclick="rxSubView('rx-write', this)">Write Rx</button>
+                <button class="rx-subbtn" onclick="rxSubView('rx-preview', this)">A4 Preview</button>
+                <button class="rx-subbtn" onclick="rxSubView('rx-druglist', this)">Drug List</button>
+                <button class="rx-subbtn" onclick="rxSubView('rx-learn', this)">Saved Protocols</button>
+                <button class="rx-subbtn" onclick="rxSubView('rx-profile', this)">Doctor Profile</button>
+            </div>
+
+            <!-- Sub Section: Write -->
+            <div id="rx-write" class="rx-subview">
+                <div class="card">
+                    <h3>Patient Specifications</h3>
+                    <div class="grid-2">
+                        <div><span class="field-label">Patient Name</span><input type="text" id="p-n" placeholder="Full name"></div>
+                        <div><span class="field-label">Age / Sex</span><input type="text" id="p-a" placeholder="e.g. 28Y / M"></div>
+                    </div>
+                    <span class="field-label">Weight</span>
+                    <input type="text" id="p-w" placeholder="e.g. 65 kg">
+                </div>
+
+                <div class="card">
+                    <h3>Clinical History</h3>
+                    <span class="field-label">History / Chief Complaints</span>
+                    <textarea id="p-cc" rows="2" placeholder="C/O Fever for 3 days..."></textarea>
+                    
+                    <span class="field-label">Load Template / Protocol</span>
+                    <select id="diag-select" onchange="loadManagement(this.value)">
+                        <option value="">-- Select Saved Protocol --</option>
+                    </select>
+                    
+                    <span class="field-label">Diagnosis</span>
+                    <input type="text" id="p-diag" placeholder="Enter diagnosis">
+                </div>
+
+                <div class="card">
+                    <h3>Medicines (Rx)</h3>
+                    <div id="rx-rows">
+                        <div class="drug-row">
+                            <input type="text" class="dn" placeholder="Drug Name" oninput="predict(this)">
+                            <input type="text" class="do" placeholder="Dose (1+0+1)">
+                            <input type="text" class="du" placeholder="Duration (5 Days)">
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" onclick="addDrugRow()">+ Add Medicine</button>
+                </div>
+
+                <div class="card">
+                    <h3>Investigations & Advice</h3>
+                    <span class="field-label">Investigations</span>
+                    <textarea id="p-ix" rows="2" placeholder="CBC, Urine R/M/E..."></textarea>
+                    <span class="field-label">Advice / Instructions</span>
+                    <textarea id="p-adv" rows="2" placeholder="Rest, Plenty of fluids..."></textarea>
+                    <button class="btn btn-primary" onclick="renderRx()">Generate A4 Preview</button>
+                </div>
+            </div>
+
+            <!-- Sub Section: Preview -->
+            <div id="rx-preview" class="rx-subview" style="display: none;">
+                <div class="A4-outer-scroll">
+                    <div id="prescription-pad">
+                        <div class="header-box">
+                            <div class="dr-name" id="out-doc">Dr. Anik Mondal</div>
+                            <div class="dr-details" id="out-deg">MBBS (DU), CMU</div>
+                            <div class="dr-details" id="out-sp">General Physician</div>
+                            <div class="dr-details" id="out-reg">Reg: A-154087</div>
+                            <div class="dr-details" id="out-con" style="font-size:11px; margin-top:6px; color:#555">Chamber Address</div>
+                        </div>
+
+                        <div class="patient-bar">
+                            <span>Pt: <b id="out-pn">--</b></span>
+                            <span>Age/Sex: <b id="out-pa">--</b></span>
+                            <span>Wt: <b id="out-pw">--</b></span>
+                            <span>Date: <b id="out-dt">--</b></span>
+                        </div>
+
+                        <div class="main-layout">
+                            <div class="clinical-side">
+                                <h4>CC / History</h4>
+                                <div class="side-text" id="out-pcc">--</div>
+                                <h4>Investigations</h4>
+                                <div class="side-text" id="out-pix">--</div>
+                                <h4>Diagnosis</h4>
+                                <div class="side-text" id="out-pdiag" style="font-weight:bold; color:#000">--</div>
+                            </div>
+                            <div class="right-panel">
+                                <div class="rx-symbol">Rx</div>
+                                <div id="out-meds"></div>
+                                <div style="margin-top:25px; border-top: 1px dashed #ccc; padding-top:12px">
+                                    <span style="font-size:11px; font-weight:900; color:var(--cobalt)">ADVICE / PLAN:</span>
+                                    <div class="side-text" id="out-padv"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="footer-info">
+                            Dr. Anik Rx Assistant • Digital A4 Standard Output
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-success" style="margin-top:15px" onclick="downloadRx()">Save Prescription to Image</button>
+            </div>
+
+            <!-- Sub Section: Drug List (Medex Portal) -->
+            <div id="rx-druglist" class="rx-subview" style="display: none;">
+                <div class="card">
+                    <h3>💊 Medex Drug List Portal</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
+                        Access comprehensive pharmaceutical indexing, generic guidelines, indications, and dosages via Medex Bangladesh.
+                    </p>
+
+                    <div style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 20px;">
+                        <div style="font-size: 40px; margin-bottom: 10px;">🌐</div>
+                        <h4 style="color: #38bdf8; margin-bottom: 8px;">Medex Drug Reference Database</h4>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">Search or browse all registered brand names, generics, manufacturers, and therapeutic classes.</p>
+                        <a href="https://medex.com.bd/" target="_blank" class="btn btn-primary" style="max-width: 250px; margin: 0 auto;">Open Medex.com.bd ↗</a>
+                    </div>
+
+                    <span class="field-label">Quick Brand / Generic Search (Redirects to Medex)</span>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="medex-search-input" placeholder="e.g. Napa, Sergel, Seclo, Ceevit..." style="margin-bottom: 0;">
+                        <button class="btn btn-primary" style="width: 140px;" onclick="searchMedex()">Search Medex</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub Section: Learn / Templates -->
+            <div id="rx-learn" class="rx-subview" style="display: none;">
+                <div class="card">
+                    <h3>Knowledge Bank & Templates</h3>
+                    <span class="field-label">Diagnosis Name</span>
+                    <input type="text" id="learn-diag" placeholder="e.g. Dengue Fever">
+                    <span class="field-label">Protocol (Drug | Dose | Dur.)</span>
+                    <textarea id="learn-rx" rows="5" placeholder="Tab. Napa Extend 665mg | 1+1+1 | 5 days&#10;Tab. Sergel 20 mg | 1+0+1 | 10 days"></textarea>
+                    <button class="btn btn-primary" onclick="saveLearn()">Add to Memory</button>
+                    <div id="learn-list" style="margin-top:15px;"></div>
+                </div>
+            </div>
+
+            <!-- Sub Section: Doctor Profile -->
+            <div id="rx-profile" class="rx-subview" style="display: none;">
+                <div class="card">
+                    <h3>Doctor Profile & Header Settings</h3>
+                    <span class="field-label">Full Name</span>
+                    <input type="text" id="doc-n" value="Dr. Anik Mondal">
+                    <span class="field-label">Qualifications</span>
+                    <input type="text" id="doc-d" value="MBBS (DU), CMU">
+                    <span class="field-label">Designation / Specialty</span>
+                    <input type="text" id="doc-s" value="General Physician & Ultrasonologist">
+                    <span class="field-label">BMDC Registration No</span>
+                    <input type="text" id="doc-r" placeholder="e.g. A-154087">
+                    <span class="field-label">Address / Chamber Info</span>
+                    <input type="text" id="doc-c" placeholder="Chamber details & contact">
+                    <button class="btn btn-primary" onclick="saveProf()">Update Profile Settings</button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             2. PEDIATRIC FLUID CALCULATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-fluid" class="view-panel">
+            <div class="card">
+                <h2>💧 Pediatric Fluid Calculator</h2>
+                
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">1. Patient Weight (kg)</span>
+                        <input type="number" id="pf-weight" min="0.1" step="any" placeholder="Enter weight in kg">
+                    </div>
+                    <div>
+                        <span class="field-label">2. Dehydration (%)</span>
+                        <input type="number" id="pf-dehydration" min="0" max="100" step="any" value="0">
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">Deficit Replacement Hours</span>
+                        <input type="number" id="pf-deficitHours" min="1" max="168" value="24">
+                    </div>
+                    <div>
+                        <span class="field-label">IV Bolus Dose (mL/kg)</span>
+                        <input type="number" id="pf-bolusDose" min="0" max="100" step="any" value="0">
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 10px;">IV Infusion Settings</h3>
+                <div class="grid-3">
+                    <div>
+                        <span class="field-label">Infusion Vol (mL)</span>
+                        <input type="number" id="pf-volume" min="0" step="any" placeholder="Volume">
+                    </div>
+                    <div>
+                        <span class="field-label">Duration (Hours)</span>
+                        <input type="number" id="pf-duration" min="0.001" step="any" placeholder="Hours">
+                    </div>
+                    <div>
+                        <span class="field-label">Rate (mL/hr)</span>
+                        <input type="number" id="pf-rate" min="0" step="any" placeholder="mL/hr">
+                    </div>
+                </div>
+
+                <span class="field-label">Drop Factor</span>
+                <select id="pf-dropFactor">
+                    <option value="60">Microdrip - 60 drops/mL</option>
+                    <option value="10">Macrodrip - 10 drops/mL</option>
+                    <option value="15">Macrodrip - 15 drops/mL</option>
+                    <option value="20">Macrodrip - 20 drops/mL</option>
+                </select>
+
+                <div class="error-box" id="pf-error"></div>
+
+                <!-- Results display -->
+                <div class="results-box">
+                    <h3 style="margin-bottom: 12px; color: #38bdf8;">📊 Fluid Calculation Results</h3>
+                    <div class="result-grid">
+                        <div class="result-card"><span>Daily Maintenance (100-50-20)</span><strong id="rDaily">-- mL/day</strong></div>
+                        <div class="result-card"><span>Hourly Maintenance (4-2-1)</span><strong id="rHourly">-- mL/hr</strong></div>
+                        <div class="result-card"><span>Dehydration Deficit</span><strong id="rDeficit">-- mL</strong></div>
+                        <div class="result-card"><span>IV Bolus Volume</span><strong id="rBolus">-- mL</strong></div>
+                        <div class="result-card"><span>Total 24-Hour Fluid</span><strong id="rTotal">-- mL</strong></div>
+                        <div class="result-card"><span>Combined Hourly Rate</span><strong id="rCombined">-- mL/hr</strong></div>
+                        <div class="result-card"><span>Infusion Rate</span><strong id="rRate">-- mL/hr</strong></div>
+                        <div class="result-card"><span>Drip Rate</span><strong id="rDrip">-- gtt/min</strong></div>
+                        <div class="result-card"><span>Infusion Time</span><strong id="rTime">-- hours</strong></div>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button class="btn btn-ghost" onclick="resetPediatricFluid()">Reset Form</button>
+                    <button class="btn btn-primary" onclick="window.print()">Print Results</button>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Clinical Safety Notes</strong>
+                    <ul>
+                        <li>Fluid deficit = weight (kg) × dehydration (%) × 10.</li>
+                        <li>Bolus volume is calculated separately and is NOT automatically added into 24-hour maintenance total.</li>
+                        <li>Neonates, children with renal/cardiac disease require specialized clinical protocols.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             3. BURN TBSA CALCULATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-burn" class="view-panel">
+            <div class="card">
+                <h2>🔥 Burn TBSA & Parkland Fluid Calculator</h2>
+                <div class="grid-3">
+                    <div>
+                        <span class="field-label">Body Weight (kg)</span>
+                        <input type="number" id="burn-weight" min="0.1" step="0.1" placeholder="Weight in kg">
+                    </div>
+                    <div>
+                        <span class="field-label">Time Elapsed (Hours)</span>
+                        <input type="number" id="burn-elapsed" min="0" step="0.1" placeholder="Elapsed hours">
+                    </div>
+                    <div>
+                        <span class="field-label">Formula Factor (mL/kg/%TBSA)</span>
+                        <input type="number" id="burn-factor" value="4" min="0.1" step="0.1">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Burn Percentage (Adult Rule of Nines)</h3>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Select all affected partial/full thickness burn areas.</p>
+                <div class="regions-grid">
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="9"> Head & Neck</label><small>9%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="9"> Right Arm</label><small>9%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="9"> Left Arm</label><small>9%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="18"> Anterior Trunk</label><small>18%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="18"> Posterior Trunk</label><small>18%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="18"> Right Leg</label><small>18%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="18"> Left Leg</label><small>18%</small></div>
+                    <div class="region-item"><label><input type="checkbox" class="burn-chk" value="1"> Perineum</label><small>1%</small></div>
+                </div>
+
+                <div style="margin-top:15px;">
+                    <span class="field-label">Additional / Custom TBSA (%)</span>
+                    <input type="number" id="burn-extra" value="0" min="0" max="100" step="0.1">
+                </div>
+
+                <div class="results-box" style="text-align:center;">
+                    <span style="font-size:12px; color:var(--text-muted);">Calculated Total Burn Surface Area</span>
+                    <div class="big-stat" id="burn-tbsa-display">0.0%</div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top:15px;" onclick="calculateBurn()">Calculate Parkland Fluid</button>
+
+                <div id="burn-output" class="results-box" style="display:none; margin-top:20px;">
+                    <span style="font-size:12px; color:var(--text-muted); display:block; text-align:center;">Estimated 24-Hour Fluid Requirement</span>
+                    <div class="big-stat" id="burn-total">0 mL</div>
+
+                    <div class="result-row"><span>First 8-hour volume (50%)</span><span class="val" id="burn-first"></span></div>
+                    <div class="result-row"><span>Remaining 16-hour volume (50%)</span><span class="val" id="burn-second"></span></div>
+                    <div class="result-row"><span>Time remaining in first 8 hours</span><span class="val" id="burn-remaining"></span></div>
+                    <div class="result-row"><span>First period infusion rate</span><span class="val" id="burn-rate1"></span></div>
+                    <div class="result-row"><span>Next 16-hour infusion rate</span><span class="val" id="burn-rate2"></span></div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             4. EDD CALCULATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-edd" class="view-panel">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <h2>🤰 EDD & Gestational Calculator</h2>
+                
+                <span class="field-label">Last Menstrual Period (LMP)</span>
+                <input type="date" id="edd-lmp">
+
+                <span class="field-label">Average Cycle Length (Days)</span>
+                <input type="number" id="edd-cycle" value="28" min="20" max="45">
+
+                <button class="btn btn-primary" onclick="calculateEDD()">Calculate Due Date</button>
+
+                <p id="edd-error" style="color:var(--danger); font-size:12px; margin-top:10px;"></p>
+
+                <div class="edd-result-card" id="edd-result">
+                    <h3 style="color:#10b981; margin-bottom:12px;">Pregnancy Timeline Details</h3>
+                    <div class="result-row"><span>Estimated Due Date (EDD)</span><span class="val" style="color:#10b981;" id="res-edd"></span></div>
+                    <div class="result-row"><span>Gestational Age Today</span><span class="val" id="res-ga"></span></div>
+                    <div class="result-row"><span>Current Trimester</span><span class="val" id="res-trimester"></span></div>
+                    <div class="result-row"><span>Conception Date (Est.)</span><span class="val" id="res-conception"></span></div>
+                    <div class="result-row"><span>Days Remaining</span><span class="val" id="res-remaining"></span></div>
+                </div>
+
+                <div class="warning-box" style="margin-top:20px;">
+                    <strong>Medical Note:</strong> Uses Naegele's Rule adjusted for cycle length. Clinical ultrasound dating should take precedence for definitive dating.
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             5. eGFR & CKD STAGING CALCULATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-egfr" class="view-panel">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <h2>🧪 eGFR Calculation & CKD Staging</h2>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Calculated using the 2021 CKD-EPI Creatinine Equation.</p>
+
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">Age (Years)</span>
+                        <input type="number" id="egfr-age" min="1" max="120" placeholder="e.g. 45">
+                    </div>
+                    <div>
+                        <span class="field-label">Biological Sex</span>
+                        <select id="egfr-sex">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">Serum Creatinine</span>
+                        <input type="number" id="egfr-creat" min="0.1" step="0.01" placeholder="Value">
+                    </div>
+                    <div>
+                        <span class="field-label">Creatinine Unit</span>
+                        <select id="egfr-unit">
+                            <option value="mgdl">mg/dL</option>
+                            <option value="umoll">µmol/L</option>
+                        </select>
+                    </div>
+                </div>
+
+                <span class="field-label">Black / African Ancestry (Optional Coefficient)</span>
+                <select id="egfr-race">
+                    <option value="no">No / Other</option>
+                    <option value="yes">Yes (Multiply by 1.159 if applicable)</option>
+                </select>
+
+                <button class="btn btn-primary" style="margin-top:15px;" onclick="calculateEGFR()">Calculate eGFR</button>
+
+                <p id="egfr-error" style="color:var(--danger); font-size:12px; margin-top:10px;"></p>
+
+                <div class="egfr-result-card" id="egfr-result">
+                    <h3 style="color:#38bdf8; margin-bottom:12px;">Renal Function Report</h3>
+                    <div class="result-row"><span>Estimated GFR (eGFR)</span><span class="val" style="color:#38bdf8; font-size:18px;" id="res-egfr"></span></div>
+                    <div class="result-row"><span>CKD Stage</span><span class="val" id="res-ckd-stage"></span></div>
+                    <div class="result-row"><span>Clinical Description</span><span class="val" id="res-ckd-desc" style="text-align:right; max-width:60%;"></span></div>
+                </div>
+
+                <div class="warning-box" style="margin-top:20px;">
+                    <strong>CKD Staging Reference:</strong>
+                    <ul>
+                        <li><b>Stage 1:</b> ≥ 90 mL/min/1.73m² (Normal or high with other kidney damage markers)</li>
+                        <li><b>Stage 2:</b> 60–89 mL/min/1.73m² (Mildly decreased)</li>
+                        <li><b>Stage 3a:</b> 45–59 mL/min/1.73m² (Mild-to-moderate decrease)</li>
+                        <li><b>Stage 3b:</b> 30–44 mL/min/1.73m² (Moderate-to-severe decrease)</li>
+                        <li><b>Stage 4:</b> 15–29 mL/min/1.73m² (Severely decreased)</li>
+                        <li><b>Stage 5:</b> &lt; 15 mL/min/1.73m² (Kidney failure / Dialysis)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             6. BSA & FLUID RESTRICTION CALCULATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-bsa" class="view-panel">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <h2>📐 Body Surface Area & Fluid Restriction</h2>
+                <p style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">Compute patient BSA and customized 24-hour fluid restrictions for heart failure or renal failure.</p>
+
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">Height</span>
+                        <input type="number" id="bsa-height" min="30" max="250" step="any" placeholder="Height in cm">
+                    </div>
+                    <div>
+                        <span class="field-label">Weight</span>
+                        <input type="number" id="bsa-weight" min="1" max="300" step="any" placeholder="Weight in kg">
+                    </div>
+                </div>
+
+                <span class="field-label">BSA Formula</span>
+                <select id="bsa-formula">
+                    <option value="mosteller">Mosteller (Standard)</option>
+                    <option value="dubois">DuBois & DuBois</option>
+                    <option value="haycock">Haycock</option>
+                    <option value="costeff">Costeff (Weight-based)</option>
+                </select>
+
+                <h3 style="margin-top:20px; font-size:14px; color:#38bdf8;">Fluid Restriction Protocol</h3>
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">Baseline Daily Intake (mL)</span>
+                        <input type="number" id="bsa-baseline" min="100" max="10000" step="any" placeholder="e.g. 2000">
+                    </div>
+                    <div>
+                        <span class="field-label">Restriction Level (%)</span>
+                        <select id="bsa-restrict-pct">
+                            <option value="100">100% (No Restriction)</option>
+                            <option value="80">80% Restriction</option>
+                            <option value="75">75% (Standard CHF / Hyponatremia)</option>
+                            <option value="65">65% Severe Restriction</option>
+                            <option value="50">50% Extreme Restriction</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <span class="field-label">Urine Output / 24h (mL - Optional)</span>
+                        <input type="number" id="bsa-uop" min="0" max="10000" step="any" placeholder="e.g. 600">
+                    </div>
+                    <div>
+                        <span class="field-label">Insensible Loss Allowance (mL)</span>
+                        <input type="number" id="bsa-insensible" min="0" max="2000" step="any" value="500">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top:15px;" onclick="calculateBSAAndRestriction()">Calculate BSA & Fluid Limit</button>
+
+                <p id="bsa-error" style="color:var(--danger); font-size:12px; margin-top:10px;"></p>
+
+                <div class="bsa-result-card" id="bsa-result">
+                    <h3 style="color:#a78bfa; margin-bottom:12px;">BSA & Fluid Restriction Summary</h3>
+                    <div class="result-row"><span>Calculated BSA</span><span class="val" style="color:#a78bfa; font-size:18px;" id="res-bsa"></span></div>
+                    <div class="result-row"><span>Target 24-Hour Fluid Limit</span><span class="val" style="color:#38bdf8; font-size:18px;" id="res-fluid-limit"></span></div>
+                    <div class="result-row"><span>Hourly Fluid Allowance</span><span class="val" id="res-hourly-limit"></span></div>
+                    <div class="result-row"><span>UOP-Based Formula (UOP + Insensible)</span><span class="val" id="res-uop-limit"></span></div>
+                </div>
+
+                <div class="warning-box" style="margin-top:20px;">
+                    <strong>Clinical Guidelines:</strong>
+                    <ul>
+                        <li><b>Mosteller Formula:</b> $\sqrt{\frac{\text{Height (cm)} \times \text{Weight (kg)}}{3600}}$</li>
+                        <li>Fluid restriction in heart failure & CKD typically ranges between 1,000 to 1,500 mL/day or Urine Output + 500 mL insensible loss depending on clinical status.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             7. STOPWATCH VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-stopwatch" class="view-panel">
+            <div class="card" style="max-width: 480px; margin: 0 auto; text-align: center;">
+                <h2>⏱ Clinical Stopwatch</h2>
+                <div class="stopwatch-display" id="sw-display">00:00:00.00</div>
+
+                <div class="grid-2" style="gap: 10px;">
+                    <button class="btn btn-success" id="sw-start" onclick="startTimer()">START</button>
+                    <button class="btn" style="background:#f59e0b; color:#fff;" id="sw-pause" onclick="pauseTimer()">PAUSE</button>
+                    <button class="btn btn-ghost" id="sw-lap" onclick="recordLap()">LAP</button>
+                    <button class="btn btn-danger" id="sw-reset" onclick="resetTimer()">RESET</button>
+                </div>
+
+                <h3 style="margin-top:20px; font-size:14px;">Lap Log</h3>
+                <ul class="lap-list" id="sw-laps"></ul>
+            </div>
+        </section>
+
+
+        <!-- -------------------------------------------------------------
+             8. MATHEMATICAL CALCULATOR VIEW
+        ------------------------------------------------------------- -->
+        <section id="v-calc" class="view-panel">
+            <div class="card calc-wrapper">
+                <h2>🔢 Bedside Calculator</h2>
+                <input type="text" id="calc-display" value="0" readonly>
+
+                <div class="calc-grid">
+                    <button class="calc-btn clear" onclick="calcClear()">AC</button>
+                    <button class="calc-btn" onclick="calcDel()">DEL</button>
+                    <button class="calc-btn" onclick="calcPercent()">%</button>
+                    <button class="calc-btn operator" onclick="calcAppend('/')">÷</button>
+
+                    <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                    <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                    <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                    <button class="calc-btn operator" onclick="calcAppend('*')">×</button>
+
+                    <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                    <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                    <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                    <button class="calc-btn operator" onclick="calcAppend('-')">−</button>
+
+                    <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                    <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                    <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                    <button class="calc-btn operator" onclick="calcAppend('+')">+</button>
+
+                    <button class="calc-btn zero" onclick="calcAppend('0')">0</button>
+                    <button class="calc-btn" onclick="calcAppend('.')">.</button>
+                    <button class="calc-btn equal" onclick="calcCompute()">=</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- GLOBAL FOOTER -->
+    <footer class="app-footer">
+        <p><b>Dr. Anik Rx Assistant</b> • Developed by Dr. Anik Mondal, MBBS (DU), CMU</p>
+        <p style="margin-top: 4px; opacity: 0.7;">Medical & Clinical Assistant Application • For Professional Clinical Reference</p>
+    </footer>
+
+    <!-- SCRIPT LOGIC FOR ALL TOOLS -->
+    <script>
+        /* -------------------------------------------------------------
+           NAVIGATION TAB ROUTER
+        ------------------------------------------------------------- */
+        function switchTab(viewId) {
+            document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+            const targetView = document.getElementById(viewId);
+            const targetBtn = document.getElementById('btn-' + viewId);
+
+            if(targetView) targetView.classList.add('active');
+            if(targetBtn) targetBtn.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        /* -------------------------------------------------------------
+           1. PRESCRIPTION GENERATOR LOGIC
+        ------------------------------------------------------------- */
+        let rxDb = JSON.parse(localStorage.getItem('DrAnikRx_DB')) || { 
+            prof: {
+                n: "Dr. Anik Mondal",
+                d: "MBBS (DU), CMU",
+                s: "General Physician & Ultrasonologist",
+                r: "A-154087",
+                c: "Chamber/Hospital"
+            }, 
+            learn: {}, 
+            history: {} 
+        };
+
+        function rxSubView(subId, btnEl) {
+            document.querySelectorAll('.rx-subview').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.rx-subbtn').forEach(el => el.classList.remove('active'));
+            document.getElementById(subId).style.display = 'block';
+            if(btnEl) btnEl.classList.add('active');
+            if(subId === 'rx-learn') renderLearnList();
+        }
+
+        function val(id) { 
+            const el = document.getElementById(id);
+            return el ? el.value : ''; 
+        }
+
+        function saveProf() {
+            rxDb.prof = { 
+                n: val('doc-n'), 
+                d: val('doc-d'), 
+                s: val('doc-s'), 
+                r: val('doc-r'), 
+                c: val('doc-c') 
+            };
+            saveRxDb(); 
+            alert("Doctor Profile Updated Successfully");
+        }
+
+        function saveLearn() {
+            const title = val('learn-diag');
+            const protocol = val('learn-rx');
+            if(title && protocol) {
+                rxDb.learn[title] = protocol;
+                saveRxDb(); 
+                renderLearnList(); 
+                populateSelect();
+                document.getElementById('learn-diag').value = '';
+                document.getElementById('learn-rx').value = '';
+            }
+        }
+
+        function renderLearnList() {
+            const l = document.getElementById('learn-list');
+            l.innerHTML = '';
+            Object.keys(rxDb.learn).forEach(k => {
+                l.innerHTML += `
+                    <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; font-size:12px">
+                        <b>${k}</b> 
+                        <span style="color:#ef4444; cursor:pointer; font-weight:bold" onclick="delLearn('${k}')">Delete</span>
+                    </div>`;
+            });
+        }
+
+        function delLearn(k) { 
+            delete rxDb.learn[k]; 
+            saveRxDb(); 
+            renderLearnList(); 
+            populateSelect(); 
+        }
+
+        function populateSelect() {
+            const s = document.getElementById('diag-select');
+            if(!s) return;
+            s.innerHTML = '<option value="">-- Select Saved Protocol --</option>';
+            Object.keys(rxDb.learn).forEach(k => {
+                s.innerHTML += `<option value="${k}">${k}</option>`;
+            });
+        }
+
+        function loadManagement(key) {
+            if(!key) return;
+            document.getElementById('p-diag').value = key;
+            const protocol = rxDb.learn[key];
+            const container = document.getElementById('rx-rows');
+            container.innerHTML = '';
+            const lines = protocol.split('\n');
+            lines.forEach(line => {
+                const parts = line.split('|');
+                if(parts.length >= 1) addDrugRow(parts[0].trim(), parts[1]?.trim(), parts[2]?.trim());
+            });
+        }
+
+        function addDrugRow(n='', o='', u='') {
+            const div = document.createElement('div');
+            div.className = 'drug-row';
+            div.innerHTML = `
+                <input type="text" class="dn" value="${n}" placeholder="Drug" oninput="predict(this)">
+                <input type="text" class="do" value="${o}" placeholder="Dose">
+                <input type="text" class="du" value="${u}" placeholder="Duration">`;
+            document.getElementById('rx-rows').appendChild(div);
+        }
+
+        function predict(input) {
+            const v = input.value.toLowerCase();
+            if(rxDb.history[v]) {
+                const row = input.parentElement;
+                row.querySelector('.do').value = rxDb.history[v].o;
+                row.querySelector('.du').value = rxDb.history[v].u;
+            }
+        }
+
+        function searchMedex() {
+            const query = document.getElementById('medex-search-input').value.trim();
+            const url = query ? `https://medex.com.bd/search?search_text=${encodeURIComponent(query)}` : 'https://medex.com.bd/';
+            window.open(url, '_blank');
+        }
+
+        function renderRx() {
+            document.getElementById('out-doc').innerText = rxDb.prof.n || "Dr. Anik Mondal";
+            document.getElementById('out-deg').innerText = rxDb.prof.d || "";
+            document.getElementById('out-sp').innerText = rxDb.prof.s || "";
+            document.getElementById('out-reg').innerText = "Reg No: " + (rxDb.prof.r || "");
+            document.getElementById('out-con').innerText = rxDb.prof.c || "";
+
+            document.getElementById('out-pn').innerText = val('p-n') || "--";
+            document.getElementById('out-pa').innerText = val('p-a') || "--";
+            document.getElementById('out-pw').innerText = val('p-w') || "--";
+            document.getElementById('out-dt').innerText = new Date().toLocaleDateString('en-GB');
+
+            document.getElementById('out-pcc').innerText = val('p-cc') || "--";
+            document.getElementById('out-pix').innerText = val('p-ix') || "--";
+            document.getElementById('out-pdiag').innerText = val('p-diag') || "--";
+            document.getElementById('out-padv').innerText = val('p-adv') || "--";
+
+            const meds = document.getElementById('out-meds');
+            meds.innerHTML = '';
+            document.querySelectorAll('.drug-row').forEach(r => {
+                const dn = r.querySelector('.dn').value;
+                const dose = r.querySelector('.do').value;
+                const dur = r.querySelector('.du').value;
+                if(dn) {
+                    meds.innerHTML += `<div class="med-entry"><div class="title">${dn}</div><div class="dose">${dose} --- ${dur}</div></div>`;
+                    rxDb.history[dn.toLowerCase()] = { o: dose, u: dur };
+                }
+            });
+            saveRxDb();
+            rxSubView('rx-preview', document.querySelectorAll('.rx-subbtn')[1]);
+        }
+
+        function downloadRx() {
+            const pad = document.getElementById('prescription-pad');
+            html2canvas(pad, { scale: 3, backgroundColor: null }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Rx_${val('p-n') || 'Patient'}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+            });
+        }
+
+        function saveRxDb() { 
+            localStorage.setItem('DrAnikRx_DB', JSON.stringify(rxDb)); 
+        }
+
+
+        /* -------------------------------------------------------------
+           2. PEDIATRIC FLUID CALCULATOR LOGIC
+        ------------------------------------------------------------- */
+        const pfIds = ["pf-weight", "pf-dehydration", "pf-deficitHours", "pf-bolusDose", "pf-volume", "pf-duration", "pf-rate"];
+
+        function pfNum(id) { return Number(document.getElementById(id).value); }
+
+        function pfValid(id, label, allowZero = false) {
+            const v = pfNum(id);
+            if (document.getElementById(id).value.trim() === "" || !Number.isFinite(v) || (allowZero ? v < 0 : v <= 0)) {
+                throw new Error(label + " is invalid.");
+            }
+            return v;
+        }
+
+        function pfDisplay(id, value, unit) {
+            document.getElementById(id).textContent = value === null ? "-- " + unit : Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + unit;
+        }
+
+        function calculatePediatricFluid() {
+            try {
+                document.getElementById("pf-error").style.display = "none";
+
+                const hasWeight = document.getElementById("pf-weight").value.trim() !== "";
+                const hasVolume = document.getElementById("pf-volume").value.trim() !== "";
+                const hasDuration = document.getElementById("pf-duration").value.trim() !== "";
+                const hasRate = document.getElementById("pf-rate").value.trim() !== "";
+
+                if (!hasWeight) return;
+
+                const w = pfValid("pf-weight", "Weight");
+                const dehydration = pfValid("pf-dehydration", "Dehydration", true);
+
+                if (dehydration > 100) throw new Error("Dehydration cannot exceed 100%.");
+
+                const dh = pfValid("pf-deficitHours", "Deficit hours");
+                const dose = pfValid("pf-bolusDose", "Bolus dose", true);
+
+                // 100-50-20 rule
+                let daily = 0;
+                if (w <= 10) daily = w * 100;
+                else if (w <= 20) daily = 1000 + (w - 10) * 50;
+                else daily = 1500 + (w - 20) * 20;
+
+                // 4-2-1 rule
+                let hourly = 0;
+                if (w <= 10) hourly = w * 4;
+                else if (w <= 20) hourly = 40 + (w - 10) * 2;
+                else hourly = 60 + (w - 20);
+
+                const deficit = w * dehydration * 10;
+                const bolus = w * dose;
+                const total24 = daily + deficit;
+                const combined = hourly + deficit / dh;
+
+                let infusionRate = null;
+                let drip = null;
+                let infusionTime = null;
+
+                if (hasVolume) {
+                    const v = pfValid("pf-volume", "Infusion volume");
+                    if (hasDuration) {
+                        const t = pfValid("pf-duration", "Infusion duration");
+                        infusionRate = v / t;
+                        infusionTime = t;
+                        document.getElementById("pf-rate").value = infusionRate.toFixed(2);
+                    } else if (hasRate) {
+                        const r = pfValid("pf-rate", "Infusion rate");
+                        infusionRate = r;
+                        infusionTime = v / r;
+                        document.getElementById("pf-duration").value = infusionTime.toFixed(2);
+                    }
+                } else if (hasRate && hasDuration) {
+                    const r = pfValid("pf-rate", "Infusion rate");
+                    const t = pfValid("pf-duration", "Duration");
+                    infusionRate = r;
+                    infusionTime = t;
+                    document.getElementById("pf-volume").value = (r * t).toFixed(2);
+                }
+
+                if (infusionRate !== null) {
+                    const factor = pfNum("pf-dropFactor");
+                    drip = infusionRate * factor / 60;
+                }
+
+                pfDisplay("rDaily", daily, "mL/day");
+                pfDisplay("rHourly", hourly, "mL/hr");
+                pfDisplay("rDeficit", deficit, "mL");
+                pfDisplay("rBolus", bolus, "mL");
+                pfDisplay("rTotal", total24, "mL/24 hr");
+                pfDisplay("rCombined", combined, "mL/hr");
+                pfDisplay("rRate", infusionRate, "mL/hr");
+                pfDisplay("rDrip", drip === null ? null : Math.round(drip), "gtt/min");
+                pfDisplay("rTime", infusionTime, "hours");
+
+            } catch (e) {
+                document.getElementById("pf-error").textContent = e.message;
+                document.getElementById("pf-error").style.display = "block";
+            }
+        }
+
+        function resetPediatricFluid() {
+            pfIds.forEach(id => document.getElementById(id).value = "");
+            document.getElementById("pf-dehydration").value = "0";
+            document.getElementById("pf-deficitHours").value = "24";
+            document.getElementById("pf-bolusDose").value = "0";
+            document.getElementById("pf-dropFactor").value = "60";
+            ["rDaily", "rHourly", "rDeficit", "rBolus", "rTotal", "rCombined", "rRate", "rDrip", "rTime"].forEach(id => {
+                document.getElementById(id).textContent = "--";
+            });
+            document.getElementById("pf-error").style.display = "none";
+        }
+
+
+        /* -------------------------------------------------------------
+           3. BURN TBSA CALCULATOR LOGIC
+        ------------------------------------------------------------- */
+        const burnChks = document.querySelectorAll(".burn-chk");
+
+        function getBurnTBSA() {
+            let total = 0;
+            burnChks.forEach(chk => { if (chk.checked) total += Number(chk.value); });
+            const extra = Number(document.getElementById("burn-extra").value) || 0;
+            return total + extra;
+        }
+
+        function updateBurnTBSA() {
+            document.getElementById("burn-tbsa-display").textContent = getBurnTBSA().toFixed(1) + "%";
+        }
+
+        function calculateBurn() {
+            const weight = Number(document.getElementById("burn-weight").value);
+            const elapsed = Number(document.getElementById("burn-elapsed").value);
+            const factor = Number(document.getElementById("burn-factor").value);
+            const tbsa = getBurnTBSA();
+
+            if (!Number.isFinite(weight) || weight <= 0 || !Number.isFinite(elapsed) || elapsed < 0 || !Number.isFinite(factor) || factor <= 0 || tbsa <= 0 || tbsa > 100) {
+                alert("Please enter valid weight, elapsed hours, formula factor, and select burn area TBSA.");
+                return;
+            }
+
+            const totalFluid = factor * weight * tbsa;
+            const firstHalf = totalFluid / 2;
+            const secondHalf = totalFluid / 2;
+            const remainingTime = Math.max(0, 8 - elapsed);
+            const remainingFirstRate = remainingTime > 0 ? firstHalf / remainingTime : 0;
+            const secondRate = secondHalf / 16;
+
+            document.getElementById("burn-total").textContent = Math.round(totalFluid).toLocaleString() + " mL";
+            document.getElementById("burn-first").textContent = Math.round(firstHalf).toLocaleString() + " mL";
+            document.getElementById("burn-second").textContent = Math.round(secondHalf).toLocaleString() + " mL";
+            document.getElementById("burn-remaining").textContent = remainingTime.toFixed(1) + " hours";
+            document.getElementById("burn-rate1").textContent = Math.round(remainingFirstRate).toLocaleString() + " mL/hour";
+            document.getElementById("burn-rate2").textContent = Math.round(secondRate).toLocaleString() + " mL/hour";
+
+            document.getElementById("burn-output").style.display = "block";
+        }
+
+
+        /* -------------------------------------------------------------
+           4. EDD CALCULATOR LOGIC
+        ------------------------------------------------------------- */
+        function addDays(date, days) {
+            const d = new Date(date);
+            d.setDate(d.getDate() + days);
+            return d;
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+        }
+
+        function calculateEDD() {
+            const lmpVal = document.getElementById("edd-lmp").value;
+            const cycle = Number(document.getElementById("edd-cycle").value);
+            const err = document.getElementById("edd-error");
+            const res = document.getElementById("edd-result");
+
+            err.textContent = "";
+            res.style.display = "none";
+
+            if (!lmpVal) {
+                err.textContent = "Please enter the Last Menstrual Period (LMP) date.";
+                return;
+            }
+
+            if (!Number.isInteger(cycle) || cycle < 20 || cycle > 45) {
+                err.textContent = "Cycle length must be between 20 and 45 days.";
+                return;
+            }
+
+            const [yr, mo, dy] = lmpVal.split("-").map(Number);
+            const lmp = new Date(yr, mo - 1, dy);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            if (lmp > today) {
+                err.textContent = "LMP cannot be in the future.";
+                return;
+            }
+
+            const adjustment = cycle - 28;
+            const edd = addDays(lmp, 280 + adjustment);
+            const conception = addDays(lmp, 14 + adjustment);
+            const elapsedDays = Math.floor((today - lmp) / 86400000);
+
+            const weeks = Math.floor(elapsedDays / 7);
+            const days = elapsedDays % 7;
+            const remaining = Math.ceil((edd - today) / 86400000);
+
+            let trimester;
+            if (elapsedDays < 14 * 7) trimester = "First Trimester";
+            else if (elapsedDays < 28 * 7) trimester = "Second Trimester";
+            else trimester = "Third Trimester";
+
+            document.getElementById("res-edd").textContent = formatDate(edd);
+            document.getElementById("res-ga").textContent = `${weeks} Weeks ${days} Days`;
+            document.getElementById("res-trimester").textContent = trimester;
+            document.getElementById("res-conception").textContent = formatDate(conception);
+            document.getElementById("res-remaining").textContent = remaining >= 0 ? `${remaining} Days` : "Due date passed";
+
+            res.style.display = "block";
+        }
+
+
+        /* -------------------------------------------------------------
+           5. eGFR CALCULATOR & CKD STAGING LOGIC
+        ------------------------------------------------------------- */
+        function calculateEGFR() {
+            const age = Number(document.getElementById("egfr-age").value);
+            const sex = document.getElementById("egfr-sex").value;
+            let creat = Number(document.getElementById("egfr-creat").value);
+            const unit = document.getElementById("egfr-unit").value;
+            const race = document.getElementById("egfr-race").value;
+            const err = document.getElementById("egfr-error");
+            const res = document.getElementById("egfr-result");
+
+            err.textContent = "";
+            res.style.display = "none";
+
+            if (!Number.isFinite(age) || age <= 0 || !Number.isFinite(creat) || creat <= 0) {
+                err.textContent = "Please enter valid age and serum creatinine values.";
+                return;
+            }
+
+            // Convert umol/L to mg/dL if needed (1 mg/dL = 88.4 umol/L)
+            if (unit === "umoll") {
+                creat = creat / 88.4;
+            }
+
+            // CKD-EPI 2021 Equation
+            let kappa = sex === "female" ? 0.7 : 0.9;
+            let alpha = sex === "female" ? -0.329 : -0.411;
+            let minVal = Math.min(creat / kappa, 1);
+            let maxVal = Math.max(creat / kappa, 1);
+
+            let sexFactor = sex === "female" ? 1.012 : 1;
+            let raceFactor = race === "yes" ? 1.159 : 1.0;
+
+            let egfr = 142 * Math.pow(minVal, alpha) * Math.pow(maxVal, -1.209) * Math.pow(0.9938, age) * sexFactor * raceFactor;
+
+            // CKD Staging determination
+            let stage = "";
+            let desc = "";
+            if (egfr >= 90) {
+                stage = "Stage 1 (G1)";
+                desc = "Normal or high GFR (with other evidence of kidney damage)";
+            } else if (egfr >= 60) {
+                stage = "Stage 2 (G2)";
+                desc = "Mildly decreased GFR (with other evidence of kidney damage)";
+            } else if (egfr >= 45) {
+                stage = "Stage 3a (G3a)";
+                desc = "Mild-to-moderate decrease in GFR";
+            } else if (egfr >= 30) {
+                stage = "Stage 3b (G3b)";
+                desc = "Moderate-to-severe decrease in GFR";
+            } else if (egfr >= 15) {
+                stage = "Stage 4 (G4)";
+                desc = "Severely decreased GFR";
+            } else {
+                stage = "Stage 5 (G5)";
+                desc = "Kidney failure (Established ESKD)";
+            }
+
+            document.getElementById("res-egfr").textContent = egfr.toFixed(1) + " mL/min/1.73m²";
+            document.getElementById("res-ckd-stage").textContent = stage;
+            document.getElementById("res-ckd-desc").textContent = desc;
+            res.style.display = "block";
+        }
+
+
+        /* -------------------------------------------------------------
+           6. BSA & FLUID RESTRICTION CALCULATOR LOGIC
+        ------------------------------------------------------------- */
+        function calculateBSAAndRestriction() {
+            const height = Number(document.getElementById("bsa-height").value);
+            const weight = Number(document.getElementById("bsa-weight").value);
+            const formula = document.getElementById("bsa-formula").value;
+            const baseline = Number(document.getElementById("bsa-baseline").value);
+            const restrictPct = Number(document.getElementById("bsa-restrict-pct").value);
+            const uop = Number(document.getElementById("bsa-uop").value);
+            const insensible = Number(document.getElementById("bsa-insensible").value) || 500;
+            const err = document.getElementById("bsa-error");
+            const res = document.getElementById("bsa-result");
+
+            err.textContent = "";
+            res.style.display = "none";
+
+            if (formula === "costeff") {
+                if (!Number.isFinite(weight) || weight <= 0) {
+                    err.textContent = "Please enter valid weight.";
+                    return;
+                }
+            } else if (!Number.isFinite(height) || height <= 0 || !Number.isFinite(weight) || weight <= 0) {
+                err.textContent = "Please enter valid height and weight.";
+                return;
+            }
+
+            let bsa = 0;
+            if (formula === "mosteller") {
+                bsa = Math.sqrt((height * weight) / 3600);
+            } else if (formula === "dubois") {
+                bsa = 0.007184 * Math.pow(height, 0.725) * Math.pow(weight, 0.425);
+            } else if (formula === "haycock") {
+                bsa = 0.024265 * Math.pow(height, 0.3964) * Math.pow(weight, 0.5378);
+            } else if (formula === "costeff") {
+                bsa = (4 * weight + 7) / (weight + 90);
+            } 
+
+            let fluidLimit = null;
+            if (Number.isFinite(baseline) && baseline > 0) {
+                fluidLimit = baseline * (restrictPct / 100);
+            }
+
+            let uopLimit = null;
+            if (Number.isFinite(uop) && uop >= 0) {
+                uopLimit = uop + insensible;
+            }
+
+            document.getElementById("res-bsa").textContent = bsa.toFixed(2) + " m²";
+            document.getElementById("res-fluid-limit").textContent = fluidLimit !== null ? Math.round(fluidLimit).toLocaleString() + " mL/day" : "--";
+            document.getElementById("res-hourly-limit").textContent = fluidLimit !== null ? (fluidLimit / 24).toFixed(1) + " mL/hr" : "--";
+            document.getElementById("res-uop-limit").textContent = uopLimit !== null ? Math.round(uopLimit).toLocaleString() + " mL/day (UOP + Insensible)" : "--";
+
+            res.style.display = "block";
+        }
+
+
+        /* -------------------------------------------------------------
+           7. STOPWATCH LOGIC
+        ------------------------------------------------------------- */
+        let swStartTime = 0;
+        let swElapsed = 0;
+        let swTimer = null;
+        let swRunning = false;
+        let swLapCount = 0;
+
+        function formatSwTime(ms) {
+            let total = Math.floor(ms);
+            let h = Math.floor(total / 3600000);
+            let m = Math.floor((total % 3600000) / 60000);
+            let s = Math.floor((total % 60000) / 1000);
+            let cs = Math.floor((total % 1000) / 10);
+            return (
+                String(h).padStart(2, "0") + ":" +
+                String(m).padStart(2, "0") + ":" +
+                String(s).padStart(2, "0") + "." +
+                String(cs).padStart(2, "0")
+            );
+        }
+
+        function updateSwDisplay() {
+            swElapsed = performance.now() - swStartTime;
+            document.getElementById("sw-display").textContent = formatSwTime(swElapsed);
+        }
+
+        function startTimer() {
+            if (swRunning) return;
+            swStartTime = performance.now() - swElapsed;
+            swRunning = true;
+            swTimer = setInterval(updateSwDisplay, 10);
+        }
+
+        function pauseTimer() {
+            if (!swRunning) return;
+            clearInterval(swTimer);
+            swElapsed = performance.now() - swStartTime;
+            document.getElementById("sw-display").textContent = formatSwTime(swElapsed);
+            swRunning = false;
+        }
+
+        function resetTimer() {
+            clearInterval(swTimer);
+            swRunning = false;
+            swElapsed = 0;
+            swLapCount = 0;
+            document.getElementById("sw-display").textContent = "00:00:00.00";
+            document.getElementById("sw-laps").innerHTML = "";
+        }
+
+        function recordLap() {
+            if (!swRunning) return;
+            swLapCount++;
+            const li = document.createElement("li");
+            li.innerHTML = `<span>Lap ${swLapCount}</span><span>${formatSwTime(performance.now() - swStartTime)}</span>`;
+            document.getElementById("sw-laps").prepend(li);
+        }
+
+
+        /* -------------------------------------------------------------
+           8. CALCULATOR LOGIC
+        ------------------------------------------------------------- */
+        let calcExpr = "";
+
+        function calcUpdate() {
+            document.getElementById("calc-display").value = calcExpr || "0";
+        }
+
+        function calcAppend(val) {
+            if (document.getElementById("calc-display").value === "Error") calcExpr = "";
+            if ("+-*/".includes(val) && "+-*/".includes(calcExpr.slice(-1))) {
+                calcExpr = calcExpr.slice(0, -1);
+            }
+            calcExpr += val;
+            calcUpdate();
+        }
+
+        function calcClear() { calcExpr = ""; calcUpdate(); }
+
+        function calcDel() { calcExpr = calcExpr.slice(0, -1); calcUpdate(); }
+
+        function calcCompute() {
+            try {
+                if (!calcExpr || !/^[0-9+\-*/.() ]+$/.test(calcExpr)) return;
+                const result = Function('"use strict"; return (' + calcExpr + ')')();
+                if (!Number.isFinite(result)) throw new Error();
+                calcExpr = String(Number(result.toPrecision(12)));
+                calcUpdate();
+            } catch {
+                calcExpr = "";
+                document.getElementById("calc-display").value = "Error";
+            }
+        }
+
+        function calcPercent() {
+            if (!calcExpr) return;
+            const match = calcExpr.match(/(\d+\.?\d*)$/);
+            if (match) {
+                calcExpr = calcExpr.slice(0, -match[0].length) + String(Number(match[0]) / 100);
+                calcUpdate();
+            }
+        }
+
+
+        /* -------------------------------------------------------------
+           INIT & EVENT LISTENERS
+        ------------------------------------------------------------- */
+        window.onload = () => {
+            // Init Rx doctor profile if saved
+            if(rxDb.prof.n) {
+                if(document.getElementById('doc-n')) document.getElementById('doc-n').value = rxDb.prof.n;
+                if(document.getElementById('doc-d')) document.getElementById('doc-d').value = rxDb.prof.d;
+                if(document.getElementById('doc-s')) document.getElementById('doc-s').value = rxDb.prof.s;
+                if(document.getElementById('doc-r')) document.getElementById('doc-r').value = rxDb.prof.r;
+                if(document.getElementById('doc-c')) document.getElementById('doc-c').value = rxDb.prof.c;
+            }
+            populateSelect();
+
+            // Pediatric fluid listeners
+            pfIds.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.addEventListener("input", calculatePediatricFluid);
+            });
+            document.getElementById("pf-dropFactor").addEventListener("change", calculatePediatricFluid);
+            document.getElementById("pf-dehydration").addEventListener("input", calculatePediatricFluid);
+            document.getElementById("pf-deficitHours").addEventListener("input", calculatePediatricFluid);
+            document.getElementById("pf-bolusDose").addEventListener("input", calculatePediatricFluid);
+
+            // Burn TBSA listeners
+            burnChks.forEach(chk => chk.addEventListener("change", updateBurnTBSA));
+            document.getElementById("burn-extra").addEventListener("input", updateBurnTBSA);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "appId": "com.dranik.rxassistant",
+  "appName": "Dr. Anik Rx Assistant",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  }
+}
