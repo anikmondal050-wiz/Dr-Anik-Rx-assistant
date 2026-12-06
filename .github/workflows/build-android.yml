@@ -38,6 +38,14 @@ jobs:
       - name: Apply custom app icon
         run: node scripts/apply-android-icon.mjs
 
+      - name: Verify launcher icon resources
+        run: |
+          echo "Checking launcher icon files..."
+          find android/app/src/main/res -name 'ic_launcher*' -type f
+
+          echo "Checking AndroidManifest icon settings..."
+          grep -nE 'android:icon|android:roundIcon' android/app/src/main/AndroidManifest.xml
+     
       - name: Build debug APK
         working-directory: android
         run: |
