@@ -1997,6 +1997,71 @@
             burnChks.forEach(chk => chk.addEventListener("change", updateBurnTBSA));
             document.getElementById("burn-extra").addEventListener("input", updateBurnTBSA);
         };
-    </script>
+    </script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script> 
+    
+document.addEventListener("DOMContentLoaded", function () {
+
+    const saveBtn = document.getElementById("savePrescriptionBtn");
+
+    if (!saveBtn) {
+        console.error("Save button not found!");
+        return;
+    }
+
+    saveBtn.addEventListener("click", async function () {
+
+        // Change this selector to your actual A4 prescription element ID
+        const prescription = document.getElementById("prescriptionPreview");
+
+        if (!prescription) {
+            alert("Prescription preview not found!");
+            return;
+        }
+
+        try {
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Generating Image...";
+
+            const canvas = await html2canvas(prescription, {
+                scale: 3,
+                useCORS: true,
+                backgroundColor: "#ffffff"
+            });
+
+            canvas.toBlob(function (blob) {
+
+                if (!blob) {
+                    alert("Image generation failed!");
+                    return;
+                }
+
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+
+                link.href = url;
+                link.download = "Anik_Prescription.png";
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+            }, "image/png");
+
+        } catch (error) {
+            console.error("Save error:", error);
+            alert("Unable to save prescription: " + error.message);
+
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "SAVE PRESCRIPTION TO IMAGE";
+        }
+
+    });
+
+});
 </body>
 </html>
+
