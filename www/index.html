@@ -1500,14 +1500,83 @@
             rxSubView('rx-preview', document.querySelectorAll('.rx-subbtn')[1]);
         }
 
-        function downloadRx() {
+        async function downloadRx() {
             const pad = document.getElementById('prescription-pad');
-            html2canvas(pad, { scale: 3, backgroundColor: null }).then(canvas => {
+            const saveButton = document.querySelector('#rx-preview button[onclick="downloadRx()"]');
+
+            if (!pad) {
+                alert('Prescription preview was not found. Please generate the A4 preview again.');
+                return;
+            }
+            if (typeof html2canvas !== 'function') {
+                alert('Image generator did not load. Please check your internet connection and reload the app.');
+                return;
+            }
+
+            const originalButtonText = saveButton ? saveButton.textContent : '';
+            const originalTransform = pad.style.transform;
+            const originalTransformOrigin = pad.style.transformOrigin;
+            const originalMarginBottom = pad.style.marginBottom;
+
+            try {
+                if (saveButton) {
+                    saveButton.disabled = true;
+                    saveButton.textContent = 'Generating prescription image...';
+                }
+
+                // On small screens the preview is visually scaled down. Remove that
+                // display-only transform while capturing so the exported image is full A4 size.
+                pad.style.transform = 'none';
+                pad.style.transformOrigin = 'top left';
+                pad.style.marginBottom = '0';
+
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                const canvas = await html2canvas(pad, {
+                    scale: 3,
+                    backgroundColor: '#fffdf5',
+                    useCORS: true,
+                    logging: false,
+                    width: 794,
+                    height: 1123,
+                    windowWidth: Math.max(document.documentElement.clientWidth, 794)
+                });
+
+                const blob = await new Promise((resolve, reject) => {
+                    canvas.toBlob(result => result ? resolve(result) : reject(new Error('Could not create PNG image.')), 'image/png');
+                });
+
+                const patientName = (val('p-n') || 'Patient').trim()
+                    .replace(/[^a-z0-9_-]+/gi, '_')
+                    .replace(/^_+|_+$/g, '') || 'Patient';
+                const fileName = `Rx_${patientName}.png`;
+                const objectUrl = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                link.download = `Rx_${val('p-n') || 'Patient'}.png`;
-                link.href = canvas.toDataURL("image/png");
+                link.href = objectUrl;
+                link.download = fileName;
+                link.style.display = 'none';
+                document.body.appendChild(link);
                 link.click();
-            });
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
+
+                if (saveButton) saveButton.textContent = 'Image generated — check Downloads';
+            } catch (error) {
+                console.error('Prescription image export failed:', error);
+                alert('Could not save the prescription image: ' + (error.message || error));
+            } finally {
+                pad.style.transform = originalTransform;
+                pad.style.transformOrigin = originalTransformOrigin;
+                pad.style.marginBottom = originalMarginBottom;
+                if (saveButton) {
+                    saveButton.disabled = false;
+                    window.setTimeout(() => {
+                        saveButton.textContent = originalButtonText || 'Save Prescription to Image';
+                    }, 2500);
+                }
+            }
         }
 
         function saveRxDb() { 
@@ -1998,70 +2067,6 @@
             document.getElementById("burn-extra").addEventListener("input", updateBurnTBSA);
         };
     </script> 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script> 
-    <script>
-document.addEventListener("DOMContentLoaded", function () {
-
-    const saveBtn = document.getElementById("savePrescriptionBtn");
-
-    if (!saveBtn) {
-        console.error("Save button not found!");
-        return;
-    }
-
-    saveBtn.addEventListener("click", async function () {
-
-        // Change this selector to your actual A4 prescription element ID
-        const prescription = document.getElementById("prescriptionPreview");
-
-        if (!prescription) {
-            alert("Prescription preview not found!");
-            return;
-        }
-
-        try {
-            saveBtn.disabled = true;
-            saveBtn.textContent = "Generating Image...";
-
-            const canvas = await html2canvas(prescription, {
-                scale: 3,
-                useCORS: true,
-                backgroundColor: "#ffffff"
-            });
-
-            canvas.toBlob(function (blob) {
-
-                if (!blob) {
-                    alert("Image generation failed!");
-                    return;
-                }
-
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-
-                link.href = url;
-                link.download = "Anik_Prescription.png";
-
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-
-                setTimeout(() => URL.revokeObjectURL(url), 10000);
-
-            }, "image/png");
-
-        } catch (error) {
-            console.error("Save error:", error);
-            alert("Unable to save prescription: " + error.message);
-
-        } finally {
-            saveBtn.disabled = false;
-            saveBtn.textContent = "SAVE PRESCRIPTION TO IMAGE";
-        }
-
-    });
-
-});
 </body>
 </html>
 
